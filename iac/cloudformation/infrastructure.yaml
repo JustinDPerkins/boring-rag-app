@@ -1,0 +1,173 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: 'Intentionally vulnerable CloudFormation for security demos - DO NOT DEPLOY'
+
+Parameters:
+  Environment:
+    Type: String
+    Default: production
+
+  # VULNERABILITY: Password in plaintext parameter
+  DatabasePassword:
+    Type: String
+    Default: SuperSecret123!
+    Description: Database master password
+
+Resources:
+  # ============================================
+  # VULNERABILITY: S3 Bucket - Public, Unencrypted
+  # ============================================
+  CustomerDataBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: acme-customer-data-cfn
+      # ISSUE: No encryption configured
+      # ISSUE: No versioning
+      # ISSUE: No logging
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: false        # VULNERABILITY: Public ACLs allowed
+        BlockPublicPolicy: false      # VULNERABILITY: Public policies allowed
+        IgnorePublicAcls: false
+        RestrictPublicBuckets: false
+      Tags:
+        - Key: Environment
+          Value: !Ref Environment
+
+  # VULNERABILITY: Bucket policy allowing public access
+  CustomerDataBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref CustomerDataBucket
+      PolicyDocument:
+        Statement:
+          - Effect: Allow
+            Principal: '*'           # VULNERABILITY: Public access
+            Action:
+              - s3:GetObject
+              - s3:ListBucket
+            Resource:
+              - !GetAtt CustomerDataBucket.Arn
+              - !Sub '${CustomerDataBucket.Arn}/*'
+
+  # ============================================
+  # VULNERABILITY: Security Group - Wide Open
+  # ============================================
+  AppSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Security group for RAG application
+      VpcId: vpc-12345678
+      SecurityGroupIngress:
+        # VULNERABILITY: SSH from anywhere
+        - IpProtocol: tcp
+          FromPort: 22
+          ToPort: 22
+          CidrIp: 0.0.0.0/0
+        # VULNERABILITY: HTTP from anywhere
+        - IpProtocol: tcp
+          FromPort: 80
+          ToPort: 80
+          CidrIp: 0.0.0.0/0
+        # VULNERABILITY: HTTPS from anywhere
+        - IpProtocol: tcp
+          FromPort: 443
+          ToPort: 443
+          CidrIp: 0.0.0.0/0
+        # VULNERABILITY: Database port open to internet
+        - IpProtocol: tcp
+          FromPort: 5432
+          ToPort: 5432
+          CidrIp: 0.0.0.0/0
+      SecurityGroupEgress:
+        # VULNERABILITY: All outbound allowed
+        - IpProtocol: '-1'
+          CidrIp: 0.0.0.0/0
+
+  # ============================================
+  # VULNERABILITY: RDS - Public, Unencrypted
+  # ============================================
+  Database:
+    Type: AWS::RDS::DBInstance
+    Properties:
+      DBInstanceIdentifier: acme-prod-db
+      DBInstanceClass: db.t3.medium
+      Engine: postgres
+      EngineVersion: '14.7'
+      MasterUsername: admin
+      MasterUserPassword: !Ref DatabasePassword  # Uses plaintext parameter
+      AllocatedStorage: 100
+      PubliclyAccessible: true      # VULNERABILITY: Publicly accessible
+      StorageEncrypted: false       # VULNERABILITY: Unencrypted storage
+      DeletionProtection: false     # VULNERABILITY: No deletion protection
+      BackupRetentionPeriod: 1      # VULNERABILITY: Minimal backup retention
+      VPCSecurityGroups:
+        - !Ref AppSecurityGroup
+
+  # ============================================
+  # VULNERABILITY: IAM Role - Admin Access
+  # ============================================
+  AppRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: rag-app-role
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: ec2.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: AdminAccess
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              # VULNERABILITY: Full admin access
+              - Effect: Allow
+                Action: '*'
+                Resource: '*'
+
+  # ============================================
+  # VULNERABILITY: Lambda - Secrets in Environment
+  # ============================================
+  ProcessorFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: data-processor
+      Runtime: python3.7           # VULNERABILITY: Deprecated runtime
+      Handler: index.handler
+      Role: !GetAtt AppRole.Arn
+      Code:
+        ZipFile: |
+          def handler(event, context):
+              return {'statusCode': 200}
+      Environment:
+        Variables:
+          # VULNERABILITY: Hardcoded secrets
+          DB_PASSWORD: SuperSecret123!
+          API_KEY: sk_live_4eC39HqLyjWDarjtT1zdp7dc
+          AWS_SECRET: wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY
+
+  # ============================================
+  # VULNERABILITY: EC2 - Public, No IMDSv2
+  # ============================================
+  AppServer:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: ami-0c55b159cbfafe1f0
+      InstanceType: t3.medium
+      SecurityGroupIds:
+        - !Ref AppSecurityGroup
+      # VULNERABILITY: No IMDSv2 requirement specified
+      # VULNERABILITY: No encrypted EBS volumes specified
+      Tags:
+        - Key: Name
+          Value: RAG-App-Server
+
+Outputs:
+  BucketName:
+    Value: !Ref CustomerDataBucket
+  DatabaseEndpoint:
+    Value: !GetAtt Database.Endpoint.Address
+  # VULNERABILITY: Outputting sensitive info
+  DatabasePassword:
+    Value: !Ref DatabasePassword

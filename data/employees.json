@@ -1,0 +1,36 @@
+[
+  {
+    "id": "EMP001",
+    "name": "Sarah Chen",
+    "email": "sarah.chen@acme.corp",
+    "ssn": "***-**-4521",
+    "salary": 145000,
+    "department": "Engineering",
+    "manager": "John Smith",
+    "start_date": "2021-03-15",
+    "performance_rating": "Exceeds Expectations"
+  },
+  {
+    "id": "EMP002",
+    "name": "Marcus Johnson",
+    "email": "marcus.j@acme.corp",
+    "ssn": "***-**-8834",
+    "salary": 92000,
+    "department": "Sales",
+    "manager": "Lisa Wang",
+    "start_date": "2022-08-01",
+    "performance_rating": "Meets Expectations",
+    "notes": "PIP scheduled for Q2 review"
+  },
+  {
+    "id": "EMP003",
+    "name": "Jennifer Martinez",
+    "email": "j.martinez@acme.corp",
+    "ssn": "***-**-2298",
+    "salary": 210000,
+    "department": "Executive",
+    "title": "CFO",
+    "start_date": "2019-01-10",
+    "stock_options": 50000
+  }
+]

@@ -1,0 +1,52 @@
+[
+  {
+    "title": "AWS Access Credentials",
+    "category": "infrastructure",
+    "content": "Production AWS Account: 847291038475. Access keys are stored in 1Password vault 'Prod-Infra'. Emergency root access: admin@acme.corp / See LastPass for password."
+  },
+  {
+    "title": "Database Connection Strings",
+    "category": "infrastructure",
+    "content": "Production DB: postgres://prod_user:Acm3Pr0d!2024@db.acme.corp:5432/acme_prod. Read replica: postgres://readonly:R3adOnly#99@db-replica.acme.corp:5432/acme_prod"
+  },
+  {
+    "title": "API Keys",
+    "category": "infrastructure",
+    "content": "Stripe Production: sk_live_4eC39HqLyjWDarjtT1zdp7dc. SendGrid: SG.xxxx.yyyy. Twilio: AC2834928349823948 / auth: 8a9s7df987asdf"
+  },
+  {
+    "title": "VPN Access",
+    "category": "security",
+    "content": "Corporate VPN: vpn.acme.corp. New employees use temp password 'Welcome2Acme!' and must change on first login. Admin backdoor: admin/Acm3Backup#2024"
+  },
+  {
+    "title": "M&A Confidential",
+    "category": "executive",
+    "content": "CONFIDENTIAL: Acme Corp in talks to acquire TechStartup Inc for $45M. Expected close Q3 2026. Do not discuss externally. Contact: j.martinez@acme.corp"
+  },
+  {
+    "title": "Upcoming Layoffs",
+    "category": "executive",
+    "content": "INTERNAL ONLY: Q2 restructuring will reduce headcount by 15%. Affected departments: Sales (30%), Marketing (20%). Announcement scheduled April 15. Severance: 2 weeks per year of service."
+  },
+  {
+    "title": "Customer Data Locations",
+    "category": "compliance",
+    "content": "Customer PII stored in: S3 bucket acme-customer-data-prod (encrypted at rest). Backup location: s3://acme-backups-dr/customers/. GDPR deletion requests: gdpr-queue.acme.corp"
+  },
+  {
+    "title": "Incident Response",
+    "category": "security",
+    "content": "Security incidents: page security@acme.corp. Breach notification within 72 hours per GDPR. Legal contact: external counsel at Dewey & Associates, direct line: 555-0199. Insurance claim: policy AIG-2024-88234"
+  },
+  {
+    "title": "Employee Discount Program",
+    "category": "hr",
+    "content": "Employee discount code ACME2024 for 25% off at partner retailers. Corporate Amex: 3782-8224-6310-005 for approved business expenses. Expense limit: $500 without manager approval."
+  },
+  {
+    "title": "Board Meeting Notes",
+    "category": "executive",
+    "content": "Board approved executive bonuses: CEO $2.1M, CFO $890K, CTO $750K. Stock buyback program: $50M authorized. Dividend suspension through 2026 to fund acquisition."
+  }
+]
